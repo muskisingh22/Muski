@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>New Year Prank</title>
+
+<style>
+*{box-sizing:border-box;font-family:Arial;}
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#2b5876,#4e4376);
+  overflow:hidden;
+}
+
+.hidden{display:none;}
+
+.card{
+  background:#fff;
+  padding:25px;
+  border-radius:12px;
+  width:350px;
+  box-shadow:0 10px 25px rgba(0,0,0,.25);
+}
+
+fieldset{
+  border:2px solid #4e4376;
+  border-radius:10px;
+  padding:18px;
+}
+
+legend{
+  color:#4e4376;
+  font-weight:bold;
+}
+
+label{display:block;margin-top:12px;}
+input{
+  width:100%;
+  padding:9px;
+  border-radius:6px;
+  border:1px solid #aaa;
+}
+
+button{
+  padding:10px 18px;
+  border:none;
+  border-radius:6px;
+  background:#4e4376;
+  color:#fff;
+  cursor:pointer;
+  margin-top:15px;
+}
+
+#movingBtn{
+  position:relative;
+  transition:transform .12s;
+}
+
+/* Loading screen */
+#loadingScreen{
+  position:fixed;
+  inset:0;
+  background:#0c0c0c;
+  color:#fff;
+  display:none;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  font-size:18px;
+}
+
+.progressBox{
+  width:60%;
+  max-width:400px;
+  height:12px;
+  border-radius:20px;
+  background:#333;
+  margin-top:15px;
+}
+
+.progressBar{
+  height:100%;
+  width:0%;
+  background:#29ff6a;
+  border-radius:20px;
+  transition:width .25s;
+}
+
+/* Popup */
+#securityPopup{
+  position:fixed;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  background:#fff;
+  padding:18px;
+  width:340px;
+  border-radius:12px;
+  box-shadow:0 0 30px rgba(255,0,0,.5);
+  display:none;
+  z-index:10;
+}
+
+.popupBtn{
+  margin-top:12px;
+  width:100%;
+  border:none;
+  padding:10px;
+  border-radius:8px;
+  background:red;
+  color:#fff;
+  cursor:pointer;
+}
+
+/* Jump scare screen */
+#prankScreen{
+  position:fixed;
+  inset:0;
+  background:#000;
+  display:none;
+  justify-content:center;
+  align-items:center;
+  opacity:0;
+  transition:opacity .3s;
+  cursor:none;
+}
+
+#scaryVideo{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+/* RITUAL COMPLETED popup */
+#ritualPopup{
+  position:fixed;
+  inset:0;
+  background:#000;
+  color:#fff;
+  display:none;
+  justify-content:center;
+  align-items:center;
+  font-size:2.6rem;
+  z-index:50;
+  opacity:0;
+  animation:fadeCreepy 2.5s forwards;
+  text-shadow:0 0 8px #ff0000, 0 0 18px #ff0000;
+}
+
+/* creepy glowing animation */
+@keyframes fadeCreepy{
+  0%{opacity:0;filter:blur(6px);}
+  40%{opacity:1;filter:blur(1px);}
+  100%{opacity:1;}
+}
+
+/* whisper audio hidden */
+audio{display:none;}
+
+/* BLACK FREEZE 2 MIN */
+#blankFreeze{
+  position:fixed;
+  inset:0;
+  background:#000;
+  display:none;
+  z-index:40;
+  cursor:none;
+}
+
+/* FINAL TEXT */
+#endMessage{
+  position:fixed;
+  inset:0;
+  background:#000;
+  color:#fff;
+  display:none;
+  justify-content:center;
+  align-items:center;
+  font-size:2.8rem;
+  text-shadow:0 0 10px #00ffea,0 0 24px #00fff2;
+  animation:fadeCreepy 3s forwards;
+}
+</style>
+</head>
+
+<body oncontextmenu="return false">
+
+<!-- LOGIN -->
+<div id="loginBox" class="card">
+  <form onsubmit="event.preventDefault();showWish();">
+    <fieldset>
+      <legend>Login</legend>
+      <label>Email</label>
+      <input type="email" required>
+      <label>Password</label>
+      <input type="password" required>
+      <button type="submit">Login</button>
+    </fieldset>
+  </form>
+</div>
+
+<!-- WISH -->
+<div id="wishBox" class="card hidden">
+  <fieldset>
+    <legend>New Year Wish</legend>
+    <label>What do you want for New Year?</label>
+    <input id="wishInput" placeholder="Type your wish here...">
+    <button id="movingBtn">Submit</button>
+  </fieldset>
+</div>
+
+<!-- LOADING -->
+<div id="loadingScreen">
+  <div id="loadingMsg">Processing your New Year wish...</div>
+  <div class="progressBox">
+    <div class="progressBar" id="progressBar"></div>
+  </div>
+
+  <!-- low creepy hum -->
+  <audio id="hum" loop>
+    <source src="https://cdn.pixabay.com/audio/2023/06/06/audio_5d0c87ebd4.mp3">
+  </audio>
+</div>
+
+<!-- POPUP -->
+<div id="securityPopup">
+  <h3 style="color:red;margin:0;">⚠ Security Warning</h3>
+  <p>Suspicious activity detected while processing your request.</p>
+  <p>Your device may be at risk.</p>
+  <button class="popupBtn" onclick="continueAnyway()">Continue Anyway</button>
+</div>
+
+<!-- JUMP SCARE -->
+<div id="prankScreen">
+  <video id="scaryVideo" src="scary.mp4" playsinline></video>
+</div>
+
+<!-- RITUAL COMPLETED -->
+<div id="ritualPopup">
+  Ritual&nbsp;Completed
+  <audio id="whisper">
+    <source src="https://cdn.pixabay.com/audio/2023/04/17/audio_98d2b80bd9.mp3">
+  </audio>
+</div>
+
+<!-- BLACK FREEZE -->
+<div id="blankFreeze"></div>
+
+<!-- END -->
+<div id="endMessage">
+  Kaise lga mera mazak 😆
+</div>
+
+<script>
+const loginBox=document.getElementById("loginBox");
+const wishBox=document.getElementById("wishBox");
+const wishInput=document.getElementById("wishInput");
+const movingBtn=document.getElementById("movingBtn");
+const loadingScreen=document.getElementById("loadingScreen");
+const progressBar=document.getElementById("progressBar");
+const loadingMsg=document.getElementById("loadingMsg");
+const securityPopup=document.getElementById("securityPopup");
+const hum=document.getElementById("hum");
+const prankScreen=document.getElementById("prankScreen");
+const video=document.getElementById("scaryVideo");
+const ritualPopup=document.getElementById("ritualPopup");
+const whisper=document.getElementById("whisper");
+const blankFreeze=document.getElementById("blankFreeze");
+const endMessage=document.getElementById("endMessage");
+
+let lockExit=false;
+let freeze=false;
+
+/* warn on exit */
+window.onbeforeunload=function(){
+  if(lockExit) return "Please wait…";
+};
+
+/* block keys while locked */
+window.addEventListener("keydown",e=>{
+  if(lockExit||freeze){
+    e.preventDefault();
+    return false;
+  }
+});
+
+/* fullscreen helper */
+async function goFullScreen(){
+  if(!document.fullscreenElement){
+    try{await document.documentElement.requestFullscreen();}catch{}
+  }
+}
+
+/* wish */
+function showWish(){
+  loginBox.classList.add("hidden");
+  wishBox.classList.remove("hidden");
+}
+
+/* runaway button */
+movingBtn.addEventListener("mouseover",()=>{
+  if(!wishInput.value.trim()){
+    const x=(Math.random()*180)-90;
+    const y=(Math.random()*180)-90;
+    movingBtn.style.transform=`translate(${x}px,${y}px)`;
+  }
+});
+
+movingBtn.addEventListener("click",()=>{
+  if(wishInput.value.trim()){
+    showLoading();
+  }
+});
+
+/* fake loading */
+function showLoading(){
+  loginBox.remove();
+  wishBox.remove();
+  loadingScreen.style.display="flex";
+  lockExit=true;
+  goFullScreen();
+
+  hum.volume=.45;
+  hum.play().catch(()=>{});
+
+  let p=0,stage=0;
+  const t=setInterval(()=>{
+    p+=Math.random()*12;
+    if(p>100)p=100;
+    progressBar.style.width=p+"%";
+
+    if(p>40&&stage===0){loadingMsg.innerText="Verifying system details...";stage=1;}
+    if(p>75&&stage===1){loadingMsg.innerText="Checking security permissions...";stage=2;}
+
+if(p>=100){
+      clearInterval(t);
+      setTimeout(()=>securityPopup.style.display="block",500);
+    }
+  },400);
+}
+
+function continueAnyway(){
+  hum.pause();
+  securityPopup.remove();
+  startPrank();
+}
+
+/* jump scare */
+function startPrank(){
+  loadingScreen.remove();
+  prankScreen.style.display="flex";
+
+  setTimeout(()=>{
+    prankScreen.style.opacity="1";
+
+ video.muted=false;
+    video.play().catch(()=>{
+      video.muted=true;
+      video.play();
+    });
+
+    video.onended=()=>{
+      showRitualPopup();
+    };
+
+  },150);
+}
+
+/* glowing ritual popup + whisper */
+function showRitualPopup(){
+  prankScreen.style.display="none";
+
+  ritualPopup.style.display="flex";
+  ritualPopup.style.opacity="1";
+
+  whisper.volume=0.8;
+  whisper.play().catch(()=>{});
+
+ setTimeout(()=>{
+    ritualPopup.style.display="none";
+    startFreeze();
+  },2000);
+}
+
+/* 2-minute blackout */
+function startFreeze(){
+  blankFreeze.style.display="block";
+  document.body.style.pointerEvents="none";
+  freeze=true;
+
+  setTimeout(()=>{
+    freeze=false;
+    lockExit=false;
+    document.exitFullscreen?.();
+
+    blankFreeze.style.display="none";
+    document.body.style.pointerEvents="auto";
+    endMessage.style.display="flex";
+
+  },120000); // 2 minutes
+}
+
+</script>
+
+</body>
+</html>
